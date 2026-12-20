@@ -12,17 +12,26 @@ template <typename T, size_t Capacity>
 class SpscRingBuffer {
 	// Verify conditions
 	static_assert(Capacity >= 2, "Capacity must be min 2");
-	static_assert((Capacity) & (Capacity - 1) == 0, "Capacity must be 2^x");
+	static_assert(((Capacity) & (Capacity - 1)) == 0, "Capacity must be 2^x");
 
 	public:
 		SpscRingBuffer() = default;
 		SpscRingBuffer(const SpscRingBuffer&) = delete;
 		SpscRingBuffer& operator=(const SpscRingBuffer&) = delete;
 
-		// Attempt to insert an item into the buffer
+		// Method for attempt to insert an item into the buffer
 		bool try_push(const T& item) {
-			tail_ = std::memory_order_acquire()
+			size_t current_tail = tail_.load(std::memory_order_relaxed);
+			size_t next_t = (current_tail + 1) & MASK;
+			
+			if (next_t == head_.load(std::memory_order_acquire)) {
+				return false;
+			}
 
+			buffer_[current_tail] = item;
+			tail_.store(next_t, std::memory_order_release);
+
+			return true;
 		}
 
 	private:
