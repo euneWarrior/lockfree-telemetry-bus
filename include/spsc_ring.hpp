@@ -34,6 +34,19 @@ class SpscRingBuffer {
 			return true;
 		}
 
+		// Method for attempting to pop an item from the buffer
+		bool try_pop(T& popped) {
+			size_t cur_head = head_.load(std::memory_order_relaxed);
+			if (cur_head == tail_.load(std::memory_order_acquire)) {
+				return false;
+			}
+
+			popped = buffer_[cur_head];
+			head_.store((cur_head + 1) & MASK , std::memory_order_release);
+
+			return true;
+		}
+
 	private:
 		static constexpr size_t MASK = Capacity - 1;
 
