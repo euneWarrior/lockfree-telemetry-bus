@@ -13,8 +13,11 @@ void TEST_FRAMES();
 void TEST_CONCURRENCY();
 
 int main() {
-
-
+	TEST_RING_FUNCTIONS();
+	TEST_VARIED_TYPES("hello", "goodbye", "");
+	TEST_BOUNDARIES();
+	TEST_FRAMES();
+	TEST_CONCURRENCY();
 	return 0;
 }
 
