@@ -5,7 +5,7 @@
 #include <iostream>
 
 constexpr uint32_t F_MAGIC = 0x9F821092;
-constexpr size_t MAX_SIZE = 256;
+constexpr size_t MAX_FRAME_SIZE = 256;
 
 // Struct used to represent layout of received data.
 // magic: magic number
@@ -20,7 +20,7 @@ struct __attribute__((packed)) Frame {
     uint64_t timestamp_ns;
     uint16_t payload_len;
     uint16_t checksum;
-    uint8_t  payload[MAX_SIZE];
+    uint8_t  payload[MAX_FRAME_SIZE];
 };
 
 // Helper function to compute checksum based on frame attributes.
