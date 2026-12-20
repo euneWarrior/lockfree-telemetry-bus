@@ -23,8 +23,10 @@ struct __attribute__((packed)) Frame {
     uint8_t  payload[MAX_SIZE];
 };
 
-// Helper function for verifying frames.
+// Helper function to compute checksum based on frame attributes.
 uint16_t compute_frame_checksum(const Frame& frame);
+
+// Helper function used to verify magic number, payload size, and checksum.
 bool validate_frame(const Frame& frame);
 
 #endif
