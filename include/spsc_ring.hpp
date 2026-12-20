@@ -1,14 +1,38 @@
 #ifndef SPSC_RING_HPP
 #define SPSC_RING_HPP
 
+#include <array>
+#include <atomic>
 #include <cstddef>
 
+
+// Class used for implementing SPSC circular buffer.
+// 
 template <typename T, size_t Capacity>
 class SpscRingBuffer {
+	// Verify conditions
+	static_assert(Capacity >= 2, "Capacity must be min 2");
+	static_assert((Capacity) & (Capacity - 1) == 0, "Capacity must be 2^x");
 
 	public:
+		SpscRingBuffer() = default;
+		SpscRingBuffer(const SpscRingBuffer&) = delete;
+		SpscRingBuffer& operator=(const SpscRingBuffer&) = delete;
+
+		// Attempt to insert an item into the buffer
+		bool try_push(const T& item) {
+			tail_ = std::memory_order_acquire()
+
+		}
 
 	private:
+		static constexpr size_t MASK = Capacity - 1;
+
+		// Optimize by keeping storage on seperate CPU cache lines, 64-byte.
+		alignas(64) std::atomic<size_t> head_{0};
+		alignas(64) std::atomic<size_t> tail_{0};
+
+		std::array<T, Capacity> buffer_{};
 
 };
 
