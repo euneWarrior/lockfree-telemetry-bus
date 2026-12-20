@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdio>
 #include <thread>
+#include <cstring>
 
 void TEST_RING_FUNCTIONS();
 template <typename T>
@@ -88,5 +89,37 @@ void TEST_FRAMES() {
 }
 
 void TEST_CONCURRENCY() {
-	
+	SpscRingBuffer<Frame, 0x400> tester;
+	constexpr uint32_t FRAMES = 500000;
+
+	std::thread producing([&]() {
+		for (size_t i = 0; i < FRAMES; i++) {
+			Frame f{};
+			f.magic = F_MAGIC;
+			f.seq_num = i;
+			f.payload_len = sizeof(i);
+			std::memcpy(f.payload, &i, sizeof(i));
+			f.checksum = compute_frame_checksum(f);
+
+			while(!tester.try_push(f)) {
+				std::this_thread::yield();
+			}
+		}
+	});
+
+	std::thread consuming([&]() {
+		for (size_t total = 0; total < FRAMES; total++) {
+			Frame popped{};
+
+			while (!tester.try_pop(popped)) {
+				std::this_thread::yield();
+			}
+
+			assert(validate_frame(popped));
+			assert(popped.seq_num == total);
+		}
+	});
+
+	producing.join();
+	consuming.join();
 }
