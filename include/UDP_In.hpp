@@ -14,7 +14,7 @@
 class UdpIn {
 	
 	public:
-		UdpIn(SpscRingBuffer<Frame, 1024>& buff, uint16_t port) : buff_(buff), port_(port) {};
+		UdpIn(SpscRingBuffer<Frame, 1024>& buff, uint16_t port) : port_(port), buff_(buff) {};
 		~UdpIn() {if (sfd_ >= 0) close(sfd_);};
 		
 		bool connect();
