@@ -14,7 +14,7 @@ void print_data(UdpIn& ingest, InProcessor& proc);
 std::atomic<bool> running{true};
 
 void signal_handler(int sig) {
-	sig;
+	(void)sig;
 	running.store(false, std::memory_order_relaxed);
 }
 
