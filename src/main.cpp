@@ -6,6 +6,7 @@
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <iostream>
 #include <thread>
 
@@ -21,8 +22,13 @@ void signal_handler(int sig) {
 int main(int argc, char* argv[]) {
 	uint16_t port = (argc > 1) ? 
 		static_cast<uint16_t>(std::atoi(argv[1])) : 9000;
-	std::signal(SIGINT, signal_handler);
-	std::signal(SIGTERM, signal_handler);
+	struct sigaction s{};
+	s.sa_handler = signal_handler;
+	sigemptyset(&s.sa_mask);
+	s.sa_flags = 0;
+	sigaction(SIGINT, &s, NULL);
+	sigaction(SIGTERM, &s, NULL);
+
 
 	SpscRingBuffer<Frame, 1024> buff;
 	UdpIn ingest(buff, port);
