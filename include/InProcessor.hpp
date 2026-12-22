@@ -8,7 +8,7 @@
 
 class InProcessor {
 public:
-    explicit InProcessor(SpscRingBuffer<Frame, 1024>& buff);
+    explicit InProcessor(SpscRingBuffer<Frame, 1024>& buff) : buff_(buff) {};
 
     void consume(std::atomic<bool>& running);
 
