@@ -81,7 +81,8 @@ void TEST_FRAMES() {
 	f.payload_len = data.size();
 	std::copy(data.begin(), data.end(), f.payload);
 	f.seq_num = 0;
-	f.timestamp_ns = std::time(NULL);
+	f.timestamp_ns = std::chrono::system_clock::now()
+		.time_since_epoch().count();
 	f.checksum = compute_frame_checksum(f);
     f.magic = 0x12345678;
     assert(!validate_frame(f));
