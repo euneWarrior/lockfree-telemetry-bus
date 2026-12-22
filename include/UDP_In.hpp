@@ -14,8 +14,9 @@
 class UdpIn {
 	
 	public:
-		UdpIn(SpscRingBuffer<Frame, 1024>& buff, uint16_t port);
-
+		UdpIn(SpscRingBuffer<Frame, 1024>& buff, uint16_t port) : buff_(buff), port_(port) {};
+		~UdpIn() {if (sfd_ >= 0) close(sfd_);};
+		
 		bool connect();
 		void produce(std::atomic<bool>& running);
 
