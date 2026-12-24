@@ -21,6 +21,7 @@ void InProcessor::consume(std::atomic<bool>& running) {
 
 		if (!validate_frame(f)) {
 			corrupted_.fetch_add(1, std::memory_order_relaxed);
+			sink_.publish_alert("CORRUPTED_FRAME");
 			continue;
 		}
 
@@ -29,6 +30,9 @@ void InProcessor::consume(std::atomic<bool>& running) {
 			expected_seq_ = f.seq_num + 1;
 		} else if (f.seq_num > expected_seq_) {
 			drop_.fetch_add((f.seq_num - expected_seq_), std::memory_order_relaxed);
+			sink_.publish_alert("SEQUENCE_DROP: expected "
+				+ std::to_string(expected_seq_)
+				+ " got " + std::to_string(f.seq_num));
 			expected_seq_ = f.seq_num + 1;
 		} else if (f.seq_num == expected_seq_) {
 			expected_seq_++;
@@ -38,7 +42,7 @@ void InProcessor::consume(std::atomic<bool>& running) {
 			total_latency_ns_.fetch_add(now - f.timestamp_ns, std::memory_order_relaxed);
 		}
 		processed_.fetch_add(1, std::memory_order_relaxed);
-
+		sink_.publish_frame(f);
 	}
 }
 

@@ -23,7 +23,6 @@ private:
     SpscRingBuffer<Frame, 1024>& buff_;
 	ITeleSink& sink_;
 
-
     bool has_seen_first_{false};
     uint32_t expected_seq_{0};
 
