@@ -2,13 +2,15 @@
 #define IN_PROCESSOR_HPP
 
 #include "frame.hpp"
+#include "ITeleSink.hpp"
 #include "spsc_ring.hpp"
 #include <atomic>
 #include <cstdint>
 
 class InProcessor {
 public:
-    explicit InProcessor(SpscRingBuffer<Frame, 1024>& buff) : buff_(buff) {};
+	explicit InProcessor(SpscRingBuffer<Frame, 1024>& buff, ITeleSink& sink) 
+		: buff_(buff), sink_(sink) {};
 
     void consume(std::atomic<bool>& running);
 
@@ -19,6 +21,8 @@ public:
 
 private:
     SpscRingBuffer<Frame, 1024>& buff_;
+	ITeleSink& sink_;
+
 
     bool has_seen_first_{false};
     uint32_t expected_seq_{0};

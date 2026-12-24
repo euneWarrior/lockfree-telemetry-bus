@@ -29,8 +29,13 @@ bool ZmqPub::publish_alert(const std::string &alert_msg) {
 
 bool ZmqPub::bind(uint16_t port)
 {
-	sock_.bind("tcp://127.0.0.1:" + std::to_string(port));
-	if (!sock_.connected()) {
+	try {
+		sock_.bind("tcp://127.0.0.1:" + std::to_string(port));
+		if (!sock_.connected()) {
+			return false;
+		}
+	} catch (zmq::error_t& e) {
+		std::fprintf(stderr, "ERROR: %s", e.what());
 		return false;
 	}
 	return true;
